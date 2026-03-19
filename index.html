@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nimbus — Weather</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Animated canvas background -->
+<canvas id="starfield"></canvas>
+
+<!-- Noise overlay -->
+<div class="noise"></div>
+
+<!-- Floating orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="logo-icon">◈</span>
+    <span>Nimbus</span>
+  </div>
+  <div class="nav-links">
+    <a href="#hero">Home</a>
+    <a href="#features">Features</a>
+    <a href="#weather">Weather</a>
+    <a href="#about">About</a>
+  </div>
+  <div class="nav-cta">
+    <button class="btn-ghost">Sign In</button>
+  </div>
+  <button class="hamburger" id="hamburger">☰</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">✦ Real-time global weather</div>
+    <h1 class="hero-title">
+      Read the<br/>
+      <em>sky</em> like<br/>
+      never before.
+    </h1>
+    <p class="hero-sub">
+      Hyper-accurate forecasts wrapped in an interface worthy of the elements.
+      Feel the weather before you step outside.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="scrollToWeather()">
+        <span>Explore Weather</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      <button class="btn-ghost2" onclick="useMyLocation()">
+        <span class="loc-dot"></span> Use My Location
+      </button>
+    </div>
+
+    <!-- floating weather cards -->
+    <div class="float-cards">
+      <div class="float-card fc1 glass">
+        <span class="fc-icon">🌩</span>
+        <div>
+          <div class="fc-city">Tokyo</div>
+          <div class="fc-temp">24°</div>
+        </div>
+      </div>
+      <div class="float-card fc2 glass">
+        <span class="fc-icon">☀️</span>
+        <div>
+          <div class="fc-city">Dubai</div>
+          <div class="fc-temp">38°</div>
+        </div>
+      </div>
+      <div class="float-card fc3 glass">
+        <span class="fc-icon">🌨</span>
+        <div>
+          <div class="fc-city">Oslo</div>
+          <div class="fc-temp">-3°</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="globe-wrapper">
+      <div class="globe">
+        <div class="globe-ring r1"></div>
+        <div class="globe-ring r2"></div>
+        <div class="globe-ring r3"></div>
+        <div class="globe-core">
+          <div class="globe-shimmer"></div>
+          <span class="globe-temp" id="heroTemp">—°</span>
+          <span class="globe-desc" id="heroDesc">Loading...</span>
+        </div>
+      </div>
+      <div class="globe-shadow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features">
+  <div class="section-tag">✦ Why Nimbus</div>
+  <h2 class="section-title">Weather intelligence,<br/><em>reimagined.</em></h2>
+  <div class="features-grid">
+    <div class="feat-card glass reveal">
+      <div class="feat-icon">🛰</div>
+      <h3>Satellite Precision</h3>
+      <p>Real-time data pulled from global meteorological networks every 15 minutes.</p>
+    </div>
+    <div class="feat-card glass reveal" style="--delay:0.1s">
+      <div class="feat-icon">📊</div>
+      <h3>7-Day Forecast</h3>
+      <p>See the full week at a glance — highs, lows, precipitation and wind.</p>
+    </div>
+    <div class="feat-card glass reveal" style="--delay:0.2s">
+      <div class="feat-icon">⚡</div>
+      <h3>Instant Search</h3>
+      <p>Find weather for any city on Earth, instantly, no signup required.</p>
+    </div>
+    <div class="feat-card glass reveal" style="--delay:0.3s">
+      <div class="feat-icon">🌐</div>
+      <h3>Global Coverage</h3>
+      <p>Every city, every timezone. From Reykjavik to Auckland, we've got you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WEATHER APP -->
+<section id="weather" class="weather-section">
+  <div class="section-tag">✦ Live Weather</div>
+  <h2 class="section-title">Search anywhere<br/><em>on Earth.</em></h2>
+
+  <div class="search-wrapper">
+    <div class="search-glass glass">
+      <span class="search-icon">◎</span>
+      <input id="cityInput" type="text" placeholder="Enter a city name..." autocomplete="off"/>
+      <button id="searchBtn">Search</button>
+    </div>
+    <button class="loc-btn" onclick="useMyLocation()">📍 My Location</button>
+  </div>
+
+  <!-- Results -->
+  <div id="weatherResult" class="w-result hidden">
+    <div class="w-main glass">
+      <div class="w-header">
+        <div>
+          <div class="w-city" id="wCity">—</div>
+          <div class="w-country" id="wCountry">—</div>
+          <div class="w-time" id="wTime">—</div>
+        </div>
+        <div class="w-icon-wrap">
+          <span id="wIcon" class="w-big-icon">🌤</span>
+        </div>
+      </div>
+      <div class="w-temp-row">
+        <span class="w-temp" id="wTemp">—</span>
+        <div class="w-unit-toggle">
+          <button class="utbtn active" id="btnC">°C</button>
+          <button class="utbtn" id="btnF">°F</button>
+        </div>
+      </div>
+      <div class="w-desc" id="wDesc">—</div>
+      <div class="w-stats">
+        <div class="w-stat">
+          <span class="wsi">💧</span>
+          <span class="wsv" id="wHum">—</span>
+          <span class="wsl">Humidity</span>
+        </div>
+        <div class="w-stat">
+          <span class="wsi">🌬</span>
+          <span class="wsv" id="wWind">—</span>
+          <span class="wsl">Wind</span>
+        </div>
+        <div class="w-stat">
+          <span class="wsi">🌡</span>
+          <span class="wsv" id="wFeels">—</span>
+          <span class="wsl">Feels Like</span>
+        </div>
+        <div class="w-stat">
+          <span class="wsi">👁</span>
+          <span class="wsv" id="wVis">—</span>
+          <span class="wsl">UV Index</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forecast -->
+    <div class="w-forecast">
+      <div class="forecast-label">7-Day Forecast</div>
+      <div class="forecast-scroll" id="forecastScroll"></div>
+    </div>
+
+    <!-- Hourly bar -->
+    <div class="w-hourly glass">
+      <div class="hourly-label">Today's Highlights</div>
+      <div class="highlights-grid" id="highlights"></div>
+    </div>
+  </div>
+
+  <div id="weatherPlaceholder" class="w-placeholder">
+    <div class="ph-globe">🌍</div>
+    <p>Search a city to see live weather data</p>
+  </div>
+  <div id="weatherLoading" class="w-loading hidden">
+    <div class="spinner"></div>
+    <p>Reading the atmosphere...</p>
+  </div>
+  <div id="weatherError" class="w-error hidden">
+    <p>⚡ City not found. Try a different name.</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about-section">
+  <div class="about-inner glass">
+    <div class="about-text">
+      <div class="section-tag">✦ About Nimbus</div>
+      <h2>Built for those who<br/><em>respect the weather.</em></h2>
+      <p>Nimbus is powered by Open-Meteo — a free, open-source meteorological API delivering professional-grade forecasts to anyone, anywhere.</p>
+      <p>No paywalls. No sign-ups. Just weather.</p>
+    </div>
+    <div class="about-stats">
+      <div class="astat">
+        <span class="astat-num">195+</span>
+        <span class="astat-lbl">Countries</span>
+      </div>
+      <div class="astat">
+        <span class="astat-num">15m</span>
+        <span class="astat-lbl">Update frequency</span>
+      </div>
+      <div class="astat">
+        <span class="astat-num">7</span>
+        <span class="astat-lbl">Day forecast</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">◈ Nimbus</div>
+  <p class="footer-sub">Weather data by <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> · Built with love</p>
+  <p class="footer-copy">© 2026 Nimbus. All rights reserved.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
